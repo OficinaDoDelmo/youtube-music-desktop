@@ -1,0 +1,25 @@
+name: Build Windows app
+
+on:
+  push:
+    branches: ["main"]
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 8.0.x
+      - name: Publish self-contained app
+        run: dotnet publish YoutubeMusicDesktop/YoutubeMusicDesktop.csproj -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -o dist
+      - uses: actions/upload-artifact@v4
+        with:
+          name: youtube-music-desktop-win-x64
+          path: dist/**
