@@ -32,7 +32,16 @@ public partial class MainWindow : Window
                 args.Handled = true;
                 MusicView.CoreWebView2.Navigate(args.Uri);
             };
-            MusicView.CoreWebView2.NavigationCompleted += (_, _) => LoadingPanel.Visibility = Visibility.Collapsed;
+            MusicView.CoreWebView2.NavigationStarting += (_, _) =>
+            {
+                ErrorPanel.Visibility = Visibility.Collapsed;
+                LoadingPanel.Visibility = Visibility.Visible;
+            };
+            MusicView.CoreWebView2.NavigationCompleted += (_, args) =>
+            {
+                LoadingPanel.Visibility = Visibility.Collapsed;
+                ErrorPanel.Visibility = args.IsSuccess ? Visibility.Collapsed : Visibility.Visible;
+            };
             MusicView.CoreWebView2.Navigate(MusicUrl);
         }
         catch (Exception ex)
@@ -47,5 +56,11 @@ public partial class MainWindow : Window
     private void Back_Click(object sender, RoutedEventArgs e) { if (MusicView.CoreWebView2?.CanGoBack == true) MusicView.CoreWebView2.GoBack(); }
     private void Forward_Click(object sender, RoutedEventArgs e) { if (MusicView.CoreWebView2?.CanGoForward == true) MusicView.CoreWebView2.GoForward(); }
     private void Reload_Click(object sender, RoutedEventArgs e) => MusicView.CoreWebView2?.Reload();
+    private void Retry_Click(object sender, RoutedEventArgs e)
+    {
+        ErrorPanel.Visibility = Visibility.Collapsed;
+        LoadingPanel.Visibility = Visibility.Visible;
+        MusicView.CoreWebView2?.Navigate(MusicUrl);
+    }
     private void OpenBrowser_Click(object sender, RoutedEventArgs e) => Process.Start(new ProcessStartInfo(MusicUrl) { UseShellExecute = true });
 }
